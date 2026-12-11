@@ -17,8 +17,18 @@ export default {
       return interaction.reply({ content: 'En az bir kanal seçmelisin.', ephemeral: true });
     }
     client.db.updateGuildSettings(interaction.guildId, fields);
+    client.db.addSecurityEvent(
+      interaction.guildId,
+      'Sunucu kanalları güncellendi',
+      `${interaction.user.tag} tarafından ${Object.keys(fields).join(', ')} ayarlandı.`,
+      0xA78BFA
+    );
     const lines = [];
     if (log) lines.push(`**Log kanalı:** ${log}`);
     if (welcome) lines.push(`**Karşılama kanalı:** ${welcome}`);
+    return interaction.reply({
+      embeds: [elixEmbed('Sunucu ayarları güncellendi', lines.join('\n'), 0x7DD3A7)],
+      ephemeral: true
+    });
   }
 };

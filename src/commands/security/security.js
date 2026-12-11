@@ -25,11 +25,23 @@ export default {
     if (sub === 'log') {
       const channel = interaction.options.getChannel('kanal');
       client.db.updateGuildSettings(interaction.guildId, { log_channel_id: channel.id });
+      client.db.addSecurityEvent(
+        interaction.guildId,
+        'Log kanalı güncellendi',
+        `${interaction.user.tag} kayıt kanalını #${channel.name} olarak ayarladı.`,
+        0xA78BFA
+      );
       return interaction.reply({ embeds: [elixEmbed('Log kanalı ayarlandı', `Kayıtlar artık ${channel} kanalına gönderilecek.`, 0x7DD3A7)], ephemeral: true });
     }
     const enabled = interaction.options.getBoolean('enabled');
     const column = { antispam: 'anti_spam', links: 'link_filter', raid: 'raid_protection' }[sub];
     client.db.updateGuildSettings(interaction.guildId, { [column]: enabled ? 1 : 0 });
+    client.db.addSecurityEvent(
+      interaction.guildId,
+      'Güvenlik ayarı güncellendi',
+      `${interaction.user.tag}, ${sub} korumasını ${enabled ? 'açtı' : 'kapattı'}.`,
+      0xA78BFA
+    );
     return interaction.reply({ embeds: [elixEmbed('Güvenlik ayarı güncellendi', `**${sub}** koruması ${enabled ? 'açıldı' : 'kapatıldı'}.`, 0x7DD3A7)], ephemeral: true });
   }
 };

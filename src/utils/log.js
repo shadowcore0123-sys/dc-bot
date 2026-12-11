@@ -3,6 +3,12 @@ import { elixEmbed } from './embeds.js';
 
 export async function sendGuildLog(client, guild, title, description, color = 0xA78BFA) {
   try {
+    client.db.addSecurityEvent(guild.id, title, description, color);
+  } catch (error) {
+    console.error('[VEXORYN] Güvenlik geçmişi kaydedilemedi:', error.message);
+  }
+
+  try {
     const settings = client.db.getGuildSettings(guild.id);
     if (!settings?.log_channel_id) return false;
     const channel = guild.channels.cache.get(settings.log_channel_id)

@@ -37,10 +37,19 @@ export default {
     if (sub === 'setup') {
       const channel = interaction.options.getChannel('kanal');
       const enabled = interaction.options.getBoolean('enabled');
+      if (enabled && !client.db.getRatReferences(interaction.guildId).length) {
+        return interaction.editReply('RAT korumasını açmadan önce en az bir referans görsel ekle.');
+      }
       client.db.updateGuildSettings(interaction.guildId, {
         rat_channel_id: channel.id,
         rat_protection: enabled ? 1 : 0
       });
+      client.db.addSecurityEvent(
+        interaction.guildId,
+        'RAT koruması güncellendi',
+        `${interaction.user.tag} RAT korumasını ${enabled ? 'açtı' : 'kapattı'} ve kanalı #${channel.name} olarak ayarladı.`,
+        0xA78BFA
+      );
       return interaction.editReply({
         embeds: [elixEmbed('RAT koruması güncellendi', `**Kanal:** ${channel}\n**Durum:** ${enabled ? 'AÇIK' : 'KAPALI'}`, 0x7DD3A7)]
       });
@@ -67,6 +76,12 @@ export default {
         for (const savedFile of savedFiles) {
           client.db.addRatReference(interaction.guildId, savedFile.filePath, savedFile.name);
         }
+        client.db.addSecurityEvent(
+          interaction.guildId,
+          'RAT referans görselleri eklendi',
+          `${interaction.user.tag} ${savedFiles.length} referans görsel ekledi.`,
+          0xA78BFA
+        );
       } catch (error) {
         for (const savedFile of savedFiles) {
           await unlink(savedFile.filePath).catch(() => {});
@@ -84,12 +99,14 @@ export default {
         await unlink(reference.file_path).catch(() => {});
       }
       client.db.clearRatReferences(interaction.guildId);
+      client.db.addSecurityEvent(interaction.guildId, 'RAT referans görselleri temizlendi', `${interaction.user.tag} tüm referans görsellerini kaldırdı.`, 0xE7B45E);
       return interaction.editReply({ embeds: [elixEmbed('Referans görselleri temizlendi', 'Tüm referans görselleri kaldırıldı.', 0x7DD3A7)] });
     }
 
     if (sub === 'reset') {
       const user = interaction.options.getUser('uye');
       client.db.resetRatStrike(interaction.guildId, user.id);
+      client.db.addSecurityEvent(interaction.guildId, 'RAT ihlal sayısı sıfırlandı', `${interaction.user.tag}, ${user.tag} üyesinin ihlal sayısını sıfırladı.`, 0xA78BFA);
       return interaction.editReply({ embeds: [elixEmbed('İhlal sayısı sıfırlandı', `${user} için RAT ihlal sayısı sıfırlandı.`, 0x7DD3A7)] });
     }
 

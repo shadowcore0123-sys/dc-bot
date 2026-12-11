@@ -11,12 +11,12 @@ import { elixEmbed } from '../../utils/embeds.js';
 const pages = {
   general: {
     title: 'Genel komutlar',
-    body: '`/help` - Yardım menüsü\n`/ping` - Gecikme\n`/botinfo` - Bot bilgisi\n`/serverinfo` - Sunucu bilgisi\n`/userinfo` - Üye bilgisi',
+    body: '`/help` / `!help` - Yardım menüsü\n`/ping` / `!ping` - Gecikme\n`/botinfo` - Bot bilgisi\n`/serverinfo` - Sunucu bilgisi\n`/userinfo` - Üye bilgisi',
     image: 'help.png'
   },
   security: {
     title: 'Güvenlik komutları',
-    body: '`/security status` - Koruma durumu\n`/security antispam` - Spam koruması\n`/security links` - Davet filtresi\n`/security raid` - Katılım dalgası\n`/rat setup` - RAT doğrulama kanalı\n`/rat baseline` - Referans görsel',
+    body: '`/security` / `!security` - Koruma durumu ve ayarları\n`/rat` / `!rat` - RAT koruması\n`/rat baseline` - Referans görsel ekle',
     image: 'modlogs.png'
   },
   moderation: {
@@ -26,7 +26,7 @@ const pages = {
   },
   fun: {
     title: 'Eğlence komutları',
-    body: '`/rank` - Seviye kartı\n`/leaderboard` - XP sıralaması\n`/trivia` - Bilgi yarışması\n`/poll` - Oylama',
+    body: '`/rank` / `!rank` - Seviye kartı\n`/leaderboard` - XP sıralaması\n`/trivia` - Bilgi yarışması\n`/poll` - Oylama\n`/giveaway start` - Çekiliş başlat',
     image: 'leaderboard.png'
   },
   music: {
@@ -36,7 +36,7 @@ const pages = {
   },
   admin: {
     title: 'Yönetim komutları',
-    body: '`/setup` - Log ve karşılama kanalı\n`/security` - Güvenlik ayarları\n`/rat` - Görsel güvenlik ayarları',
+    body: '`/setup` - Log ve karşılama kanalı\n`/announce` / `!announce` - Duyuru gönder\n`/giveaway` / `!giveaway` - Çekiliş yönetimi\n`/security` - Güvenlik ayarları\n`/rat` - Görsel güvenlik ayarları',
     image: 'serverinfo.png'
   }
 };

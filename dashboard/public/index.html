@@ -1,48 +1,82 @@
 <!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#09090d"><title>VEXORYN • Control Center</title>
-  <style>
-    :root{color-scheme:dark;--bg:#09090d;--panel:#12121a;--line:#252432;--text:#f5f3fa;--muted:#9d9aaa;--purple:#ad8cff;--green:#72d6a4}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#29203f 0,transparent 34%),var(--bg);color:var(--text);font:15px Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
-    .wrap{max-width:1100px;margin:auto;padding:34px 22px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:34px}.brand{display:flex;align-items:center;gap:14px}.logo{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#302347,#171522);color:var(--purple);font-weight:900;font-size:26px;box-shadow:0 12px 40px #0008}.name{font-weight:800;font-size:22px;letter-spacing:3px}.sub{font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:4px}.status{border:1px solid #285541;background:#14261e;color:var(--green);padding:8px 13px;border-radius:99px;font-size:12px;letter-spacing:1px}.hero{padding:34px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(130deg,#171522,#111117 70%);margin-bottom:18px}.eyebrow{color:var(--purple);letter-spacing:2px;font-size:11px;font-weight:700}.hero h1{font-size:clamp(30px,5vw,48px);margin:12px 0 8px}.hero p{color:var(--muted);max-width:620px;line-height:1.7;margin:0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{padding:20px;border:1px solid var(--line);border-radius:18px;background:#12121a;min-height:115px}.label{font-size:11px;color:var(--muted);letter-spacing:1px}.value{font-size:30px;font-weight:750;margin-top:12px}.now-playing{display:grid;grid-template-columns:112px minmax(0,1fr);gap:20px;align-items:center;padding:18px;margin-top:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(115deg,#171522,#12121a 70%);min-height:152px}.cover{width:112px;height:112px;object-fit:cover;border-radius:14px;background:linear-gradient(145deg,#39245b,#171522);box-shadow:0 8px 30px #0005}.track-title{font-size:20px;font-weight:750;margin:8px 0;overflow-wrap:anywhere}.track-meta{color:var(--muted);font-size:13px}.progress-track{height:5px;border-radius:8px;background:#292735;margin:14px 0 7px;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#d6a6ff);transition:width .5s}.track-times{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.modules{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}.module{display:flex;align-items:center;justify-content:space-between;padding:18px;border:1px solid var(--line);background:#12121a;border-radius:16px}.module small{color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:8px;box-shadow:0 0 12px #72d6a4}.foot{color:#6f6c7b;font-size:12px;margin-top:28px;text-align:center}.refresh{border:1px solid var(--line);background:#171622;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer}.refresh:hover{border-color:var(--purple)}
-    @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.modules{grid-template-columns:1fr}.hero{padding:24px}.wrap{padding:22px 14px}.now-playing{grid-template-columns:76px minmax(0,1fr);gap:14px;padding:14px}.cover{width:76px;height:76px}.track-title{font-size:17px}}
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090d">
+  <title>VEXORYN • Yönetim Paneli</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
 </head>
-<body><main class="wrap">
-  <header class="top"><div class="brand"><div class="logo">V</div><div><div class="name">VEXORYN</div><div class="sub">ALL-IN-ONE CONTROL CENTER</div></div></div><div><span class="status" id="status">● BAĞLANIYOR</span> <button class="refresh" onclick="loadStatus()">Yenile ↻</button></div></header>
-  <section class="hero"><div class="eyebrow">SYSTEM OVERVIEW</div><h1>Sunucu kontrol merkezi.</h1><p>VEXORYN botunun çalışma durumunu, sunucu sayısını ve modül bağlantılarını buradan görüntüleyebilirsin. Bu sürüm salt okunur bir durum paneli sunar.</p></section>
-  <section class="grid">
-    <div class="card"><div class="label">SUNUCU SAYISI</div><div class="value" id="guilds">—</div></div>
-    <div class="card"><div class="label">TOPLAM ÜYE</div><div class="value" id="users">—</div></div>
-    <div class="card"><div class="label">GATEWAY PING</div><div class="value" id="ping">—</div></div>
-    <div class="card"><div class="label">ÇALIŞMA SÜRESİ</div><div class="value" id="uptime">—</div></div>
-  </section>
-  <section class="now-playing">
-    <img class="cover" id="trackCover" alt="Şu an çalan parçanın kapağı" hidden>
-    <div class="cover" id="coverFallback" aria-hidden="true"></div>
-    <div>
-      <div class="eyebrow">ŞU AN ÇALIYOR</div>
-      <a id="trackLink" href="#" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">
-        <div class="track-title" id="trackTitle">Şu anda parça çalmıyor</div>
-      </a>
-      <div class="track-meta" id="trackMeta">Müzik başladığında parça bilgisi burada görünür.</div>
-      <div class="progress-track"><div class="progress-fill" id="trackProgress"></div></div>
-      <div class="track-times"><span id="trackPosition">0:00</span><span id="trackDuration">0:00</span></div>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="VEXORYN ana sayfa">
+      <span class="brand-mark">V</span>
+      <span><strong>VEXORYN</strong><small>GÜVENLİK & YÖNETİM PLATFORMU</small></span>
+    </a>
+    <div class="topbar-right">
+      <span class="service-status"><i></i> BOT PANELİ</span>
+      <span id="clock" class="clock">--:--</span>
     </div>
-  </section>
-  <section class="modules">
-    <div class="module"><div><b>Security & Moderation</b><br><small>Güvenlik, ceza ve kayıt sistemi</small></div><span><i class="dot"></i>Hazır</span></div>
-    <div class="module"><div><b>Entertainment</b><br><small>XP, seviye ve mini oyunlar</small></div><span><i class="dot"></i>Hazır</span></div>
-    <div class="module"><div><b>Music Engine</b><br><small>YouTube ses akışı</small></div><span id="music"><i class="dot"></i>Kontrol ediliyor</span></div>
-    <div class="module"><div><b>Database</b><br><small>Yerel kalıcı veri deposu</small></div><span><i class="dot"></i>Hazır</span></div>
-  </section>
-  <div class="foot">VEXORYN • CONTROL DASHBOARD • <span id="botname">BOT</span></div>
-</main>
-<script>
-  const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}s ${m}d`:`${m}d ${s%60}sn`};
-  const time=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-  function renderTrack(track){const cover=document.getElementById('trackCover'),fallback=document.getElementById('coverFallback'),title=document.getElementById('trackTitle'),link=document.getElementById('trackLink'),meta=document.getElementById('trackMeta'),progress=document.getElementById('trackProgress');if(!track){cover.hidden=true;fallback.hidden=false;title.textContent='Şu anda parça çalmıyor';link.removeAttribute('href');meta.textContent='Müzik başladığında parça bilgisi burada görünür.';progress.style.width='0%';document.getElementById('trackPosition').textContent='0:00';document.getElementById('trackDuration').textContent='0:00';return;}title.textContent=track.title||'Bilinmeyen parça';meta.textContent=[track.author,track.guild,track.paused?'Duraklatıldı':'Çalıyor'].filter(Boolean).join(' • ');if(track.url)link.href=track.url;else link.removeAttribute('href');if(track.thumbnail){cover.src=track.thumbnail;cover.hidden=false;fallback.hidden=true;}else{cover.hidden=true;fallback.hidden=false;}const duration=Math.max(0,Number(track.duration)||0)/1000,position=Math.max(0,Number(track.position)||0)/1000;document.getElementById('trackPosition').textContent=time(position);document.getElementById('trackDuration').textContent=duration?time(duration):'Canlı';progress.style.width=duration?`${Math.min(100,position/duration*100)}%`:'100%';}
-  async function loadStatus(){try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw new Error('status');const d=await r.json();document.getElementById('status').textContent='● ONLINE';document.getElementById('guilds').textContent=d.guilds.toLocaleString('tr-TR');document.getElementById('users').textContent=d.users.toLocaleString('tr-TR');document.getElementById('ping').textContent=`${d.ping} ms`;document.getElementById('uptime').textContent=fmt(d.uptime);document.getElementById('music').textContent=d.musicNowPlaying?(d.musicNowPlaying.paused?'Duraklatıldı':'Çalıyor'):d.musicEnabled?'Hazır':'Kapalı';document.getElementById('botname').textContent=d.name;renderTrack(d.musicNowPlaying);}catch{document.getElementById('status').textContent='● BAĞLANTI YOK'}}loadStatus();setInterval(loadStatus,5000);
-</script></body></html>
+  </header>
+
+  <main id="loginView" class="login-layout">
+    <section class="intro">
+      <span class="eyebrow">✦ OWNER CONTROL CENTER</span>
+      <h1>Sunucuların.<br><em>Tek merkezden.</em></h1>
+      <p>VEXORYN sunucularını yönet, güvenlik modlarını ayarla, müzik geçmişini incele ve çekilişlerini tek bir panelden kontrol et.</p>
+      <div class="feature-grid">
+        <article class="feature-card"><span class="feature-icon purple">⬡</span><div><b>Güvenlik</b><small>RAT, spam, davet filtresi ve denetim kayıtları</small></div></article>
+        <article class="feature-card"><span class="feature-icon green">⌁</span><div><b>Sunucu yönetimi</b><small>Kanallara güvenli mesaj gönderimi ve ayarlar</small></div></article>
+        <article class="feature-card"><span class="feature-icon orange">ϟ</span><div><b>Müzik & çekiliş</b><small>90 günlük çalma geçmişi ve kalıcı çekilişler</small></div></article>
+      </div>
+      <div class="trust-row"><span>♧ Discord OAuth doğrulaması</span><span>◉ Yetkili hesap kontrolü</span><span>⌑ İmzalı oturum</span></div>
+    </section>
+
+    <section class="login-card">
+      <div class="login-card-top"><span class="secure-pill"><i></i> OWNER ID KORUMALI GİRİŞ</span></div>
+      <div class="shield">⬡</div>
+      <h2>Yönetim terminali</h2>
+      <p class="muted">Yetkili Discord hesabınla güvenli giriş yap.</p>
+      <div id="loginNotice" class="notice" role="status" hidden></div>
+      <div class="checks">
+        <div><span class="check">✓</span> Discord ID doğrulaması <b>ZORUNLU</b></div>
+        <div><span class="check">✓</span> Ana sahip yetkisi <b>AKTİF</b></div>
+        <div><span class="check">✓</span> Yetkisiz giriş engelleme <b>OTOMATİK</b></div>
+      </div>
+      <a id="loginButton" class="primary-button" href="/auth/login"><span>◉</span> DISCORD İLE GİRİŞ YAP <span>↗</span></a>
+      <p class="fine-print">Yalnızca Railway'deki <code>OWNER_ID</code> veya ana sahibin yetkilendirdiği Discord hesapları giriş yapabilir.</p>
+      <div class="card-footer">VEXORYN CONTROL CENTER • GÜVENLİ OTURUM</div>
+    </section>
+  </main>
+
+  <main id="dashboardView" class="dashboard" hidden>
+    <aside class="sidebar">
+      <div class="side-heading">KONTROL MERKEZİ</div>
+      <label class="select-label" for="guildSelect">SUNUCU</label>
+      <select id="guildSelect" class="select-control"><option value="">Sunucular yükleniyor...</option></select>
+      <nav class="navigation" aria-label="Panel bölümleri">
+        <button class="nav-item active" data-page="overview"><span>◈</span> Genel bakış</button>
+        <button class="nav-item" data-page="security"><span>⬡</span> Güvenlik</button>
+        <button class="nav-item" data-page="messages"><span>✉</span> Mesaj gönder</button>
+        <button class="nav-item" data-page="giveaways"><span>🎉</span> Çekilişler</button>
+        <button class="nav-item" data-page="music"><span>♫</span> Müzik geçmişi</button>
+        <button class="nav-item" data-page="audit"><span>≡</span> Denetim kayıtları</button>
+        <button id="adminsNav" class="nav-item" data-page="admins"><span>♙</span> Panel yöneticileri</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="online-dot"></span><span>Bot bağlantısı</span><b id="sidebarStatus">Kontrol ediliyor</b>
+      </div>
+    </aside>
+
+    <section class="main-panel">
+      <header class="dashboard-header">
+        <div><div class="eyebrow">VEXORYN • DASHBOARD</div><h1 id="pageTitle">Genel bakış</h1></div>
+        <div class="user-area"><span id="userName">Owner</span><button id="logoutButton" class="ghost-button">Çıkış</button></div>
+      </header>
+      <div id="toast" class="toast" role="status" hidden></div>
+      <div id="pageContent" aria-live="polite"></div>
+    </section>
+  </main>
+</body>
+</html>

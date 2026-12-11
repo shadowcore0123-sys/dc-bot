@@ -29,6 +29,7 @@ async function main() {
   const shutdown = async (signal) => {
     console.log(`\n[VEXORYN] ${signal} alındı. Kapatılıyor...`);
     client.dashboardServer?.close();
+    clearInterval(client.giveawayTimer);
     for (const player of client.lavalink?.players?.values?.() || []) {
       player.audioPlayer?.stop(true);
       player.connection?.destroy();

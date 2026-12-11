@@ -124,6 +124,11 @@ export async function playTrack(client, player, track) {
   player.playing = true;
   player.paused = false;
   player.audioPlayer.play(resource);
+  try {
+    client.db.logMusicPlay(player.guildId, track);
+  } catch (error) {
+    console.error('[VEXORYN MUSIC] Çalma geçmişi kaydedilemedi:', error.message);
+  }
   const channel = client.channels.cache.get(player.textChannelId);
   if (channel?.isTextBased()) {
     channel.send(`Şimdi çalıyor: **${track.title}**`).catch(() => {});
