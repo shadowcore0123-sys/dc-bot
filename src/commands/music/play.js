@@ -28,18 +28,6 @@ export default {
 
     await interaction.deferReply();
     const query = interaction.options.getString('arama');
-    const player = client.lavalink.getPlayer(interaction.guildId) || client.lavalink.createPlayer({
-      guildId: interaction.guildId,
-      voiceChannelId: voice.id,
-      textChannelId: interaction.channelId,
-      selfDeaf: true,
-      volume: 70
-    });
-
-    if (player.voiceChannelId && player.voiceChannelId !== voice.id) {
-      return interaction.editReply('VEXORYN başka bir ses kanalında çalıyor.');
-    }
-
     const found = await searchTrack(query).catch((error) => {
       console.error('[VEXORYN MUSIC]', error.message);
       return null;
@@ -47,13 +35,35 @@ export default {
     if (!found) return interaction.editReply('Bu aramayla eşleşen bir parça bulunamadı.');
 
     const tracks = (Array.isArray(found) ? found : [found]).slice(0, 20).map(track => ({
-      title: track.title,
-      url: track.url,
-      duration: track.durationInSec ? track.durationInSec * 1000 : 0,
+      title: track.title || 'Bilinmeyen parça',
+      url: track.url || (track.id ? `https://www.youtube.com/watch?v=${track.id}` : null),
+      duration: Number(track.durationInSec) ? Number(track.durationInSec) * 1000 : 0,
       requester: interaction.user
     }));
-    await addAndPlay(client, player, tracks[0]);
-    for (const track of tracks.slice(1)) player.queue.push(track);
+    if (!tracks.length || !tracks[0].url) {
+      return interaction.editReply('Arama sonucu geçerli bir YouTube bağlantısı içermiyor. Farklı bir arama veya doğrudan YouTube video bağlantısı dene.');
+    }
+
+    const player = client.lavalink.getPlayer(interaction.guildId);
+    if (player?.voiceChannelId && player.voiceChannelId !== voice.id) {
+      return interaction.editReply('VEXORYN başka bir ses kanalında çalıyor.');
+    }
+    const activePlayer = player || client.lavalink.createPlayer({
+      guildId: interaction.guildId,
+      voiceChannelId: voice.id,
+      textChannelId: interaction.channelId,
+      selfDeaf: true,
+      volume: 70
+    });
+
+    try {
+      await addAndPlay(client, activePlayer, tracks[0]);
+    } catch (error) {
+      console.error('[VEXORYN MUSIC] Akış başlatılamadı:', error);
+      client.lavalink.destroyPlayer(interaction.guildId);
+      return interaction.editReply('Bu parçanın ses akışı başlatılamadı. Başka bir arama veya YouTube video bağlantısı dene.');
+    }
+    for (const track of tracks.slice(1)) activePlayer.queue.push(track);
 
     await interaction.editReply({
       embeds: [elixEmbed(

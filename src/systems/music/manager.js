@@ -95,7 +95,7 @@ export async function initializeMusic(client) {
 export async function searchTrack(query) {
   if (play.yt_validate(query) === 'video') {
     const info = await play.video_info(query);
-    return info.video_details;
+    return { ...info.video_details, url: info.video_details.url || query };
   }
   if (play.yt_validate(query) === 'playlist') {
     const playlist = await play.playlist_info(query);
@@ -107,6 +107,7 @@ export async function searchTrack(query) {
 }
 
 export async function playTrack(client, player, track) {
+  if (!track.url) throw new Error('YouTube parçasının geçerli bağlantısı yok.');
   const stream = await play.stream(track.url);
   const resource = createAudioResource(stream.stream, {
     inputType: stream.type,
