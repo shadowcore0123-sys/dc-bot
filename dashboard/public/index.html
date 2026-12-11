@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09090d"><title>VEXORYN • Control Center</title>
+  <style>
+    :root{color-scheme:dark;--bg:#09090d;--panel:#12121a;--line:#252432;--text:#f5f3fa;--muted:#9d9aaa;--purple:#ad8cff;--green:#72d6a4}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#29203f 0,transparent 34%),var(--bg);color:var(--text);font:15px Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+    .wrap{max-width:1100px;margin:auto;padding:34px 22px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:34px}.brand{display:flex;align-items:center;gap:14px}.logo{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#302347,#171522);color:var(--purple);font-weight:900;font-size:26px;box-shadow:0 12px 40px #0008}.name{font-weight:800;font-size:22px;letter-spacing:3px}.sub{font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:4px}.status{border:1px solid #285541;background:#14261e;color:var(--green);padding:8px 13px;border-radius:99px;font-size:12px;letter-spacing:1px}.hero{padding:34px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(130deg,#171522,#111117 70%);margin-bottom:18px}.eyebrow{color:var(--purple);letter-spacing:2px;font-size:11px;font-weight:700}.hero h1{font-size:clamp(30px,5vw,48px);margin:12px 0 8px}.hero p{color:var(--muted);max-width:620px;line-height:1.7;margin:0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{padding:20px;border:1px solid var(--line);border-radius:18px;background:#12121a;min-height:115px}.label{font-size:11px;color:var(--muted);letter-spacing:1px}.value{font-size:30px;font-weight:750;margin-top:12px}.modules{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}.module{display:flex;align-items:center;justify-content:space-between;padding:18px;border:1px solid var(--line);background:#12121a;border-radius:16px}.module small{color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:8px;box-shadow:0 0 12px #72d6a4}.foot{color:#6f6c7b;font-size:12px;margin-top:28px;text-align:center}.refresh{border:1px solid var(--line);background:#171622;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer}.refresh:hover{border-color:var(--purple)}
+    @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.modules{grid-template-columns:1fr}.hero{padding:24px}.wrap{padding:22px 14px}}
+  </style>
+</head>
+<body><main class="wrap">
+  <header class="top"><div class="brand"><div class="logo">V</div><div><div class="name">VEXORYN</div><div class="sub">ALL-IN-ONE CONTROL CENTER</div></div></div><div><span class="status" id="status">● BAĞLANIYOR</span> <button class="refresh" onclick="loadStatus()">Yenile ↻</button></div></header>
+  <section class="hero"><div class="eyebrow">SYSTEM OVERVIEW</div><h1>Sunucu kontrol merkezi.</h1><p>VEXORYN botunun çalışma durumunu, sunucu sayısını ve modül bağlantılarını buradan görüntüleyebilirsin. Bu sürüm salt okunur bir durum paneli sunar.</p></section>
+  <section class="grid">
+    <div class="card"><div class="label">SUNUCU SAYISI</div><div class="value" id="guilds">—</div></div>
+    <div class="card"><div class="label">TOPLAM ÜYE</div><div class="value" id="users">—</div></div>
+    <div class="card"><div class="label">GATEWAY PING</div><div class="value" id="ping">—</div></div>
+    <div class="card"><div class="label">ÇALIŞMA SÜRESİ</div><div class="value" id="uptime">—</div></div>
+  </section>
+  <section class="modules">
+    <div class="module"><div><b>Security & Moderation</b><br><small>Güvenlik, ceza ve kayıt sistemi</small></div><span><i class="dot"></i>Hazır</span></div>
+    <div class="module"><div><b>Entertainment</b><br><small>XP, seviye ve mini oyunlar</small></div><span><i class="dot"></i>Hazır</span></div>
+    <div class="module"><div><b>Music Engine</b><br><small>Lavalink bağlantısı</small></div><span id="music"><i class="dot"></i>Kontrol ediliyor</span></div>
+    <div class="module"><div><b>Database</b><br><small>Yerel kalıcı veri deposu</small></div><span><i class="dot"></i>Hazır</span></div>
+  </section>
+  <div class="foot">VEXORYN • CONTROL DASHBOARD • <span id="botname">BOT</span></div>
+</main>
+<script>
+  const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}s ${m}d`:`${m}d ${s%60}sn`};
+  async function loadStatus(){try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw new Error('status');const d=await r.json();document.getElementById('status').textContent='● ONLINE';document.getElementById('guilds').textContent=d.guilds.toLocaleString('tr-TR');document.getElementById('users').textContent=d.users.toLocaleString('tr-TR');document.getElementById('ping').textContent=`${d.ping} ms`;document.getElementById('uptime').textContent=fmt(d.uptime);document.getElementById('music').innerHTML=d.musicEnabled?(d.musicConnected?'<i class="dot"></i>Bağlı':'<i class="dot" style="background:#e7b45e"></i>Node bekleniyor'):'Kapalı';document.getElementById('botname').textContent=d.name;}catch{document.getElementById('status').textContent='● BAĞLANTI YOK'}}loadStatus();setInterval(loadStatus,15000);
+</script></body></html>

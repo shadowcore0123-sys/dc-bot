@@ -1,0 +1,25 @@
+{
+  "name": "vexoryn-discord-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VEXORYN - modular all-in-one Discord bot (security, moderation, entertainment and music)",
+  "engines": {
+    "node": ">=24.17.0"
+  },
+  "scripts": {
+    "start": "node src/deploy-commands.js && node src/index.js",
+    "deploy": "node src/deploy-commands.js",
+    "dashboard": "node src/dashboard/standalone.js",
+    "check": "node --check src/index.js && node --check src/deploy-commands.js"
+  },
+  "dependencies": {
+    "@discordjs/voice": "^0.19.2",
+    "discord.js": "^14.28.1",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "play-dl": "^1.9.7",
+    "sodium-native": "^5.2.2",
+    "sql.js": "^1.13.0"
+  }
+}
