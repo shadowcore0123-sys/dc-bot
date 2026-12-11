@@ -18,6 +18,7 @@ let originalFetch;
 let sentMessages;
 let ownerCookie;
 let ownerCsrf;
+let requestedGuildIconSize;
 
 const guildId = '111111111111111111';
 const channelId = '222222222222222222';
@@ -45,7 +46,10 @@ before(async () => {
     id: guildId,
     name: 'Test server',
     memberCount: 12,
-    iconURL: () => null,
+    iconURL: ({ size }) => {
+      requestedGuildIconSize = size;
+      return null;
+    },
     channels: { cache: channels, fetch: channels.fetch },
     members: { me: { permissions: { has: (permission) => permission === PermissionFlagsBits.SendMessages } } }
   };
@@ -126,6 +130,12 @@ test('OAuth owner session protects APIs and supports audited server controls', a
   const auth = await authResponse.json();
   assert.equal(auth.isOwner, true);
   ownerCsrf = auth.csrfToken;
+
+  const guildResponse = await originalFetch(`${baseUrl}/api/guilds`, {
+    headers: { Cookie: cookieHeader }
+  });
+  assert.equal(guildResponse.status, 200);
+  assert.equal(requestedGuildIconSize, 128);
 
   const csrfDenied = await originalFetch(`${baseUrl}/api/admins`, {
     method: 'POST',

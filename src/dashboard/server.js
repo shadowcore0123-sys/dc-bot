@@ -373,7 +373,7 @@ export function startDashboard(client) {
       .map((guild) => ({
         id: guild.id,
         name: guild.name,
-        icon: guild.iconURL({ size: 96 }),
+        icon: guild.iconURL({ size: 128 }),
         memberCount: guild.memberCount || 0
       }))
       .sort((left, right) => left.name.localeCompare(right.name));
