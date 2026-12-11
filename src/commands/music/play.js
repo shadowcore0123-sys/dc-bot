@@ -37,7 +37,9 @@ export default {
     const tracks = (Array.isArray(found) ? found : [found]).slice(0, 20).map(track => ({
       title: track.title || 'Bilinmeyen parça',
       url: track.url || (track.id ? `https://www.youtube.com/watch?v=${track.id}` : null),
-      duration: Number(track.durationInSec) ? Number(track.durationInSec) * 1000 : 0,
+      duration: Number(track.lengthSeconds ?? track.durationInSec)
+        ? Number(track.lengthSeconds ?? track.durationInSec) * 1000
+        : 0,
       requester: interaction.user
     }));
     if (!tracks.length || !tracks[0].url) {

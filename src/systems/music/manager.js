@@ -7,9 +7,10 @@ import {
   VoiceConnectionStatus,
   entersState
 } from '@discordjs/voice';
-import play from 'play-dl';
+import { Quality, SearchType, Ytdl } from '@distube/ytdl-core';
 
 const players = new Map();
+const youtube = new Ytdl({ lang: 'en', country: 'US' });
 
 export function setupMusic(client) {
   const nativeManager = {
@@ -81,36 +82,41 @@ export function setupMusic(client) {
       players.delete(guildId);
     }
   };
-  client.play = play;
   console.log('[VEXORYN] Native müzik modülü aktif.');
   return nativeManager;
 }
 
 export async function initializeMusic(client) {
   if (!client.lavalink) return;
-  await play.setToken({});
   console.log('[VEXORYN MUSIC] Native ses motoru hazır.');
 }
 
 export async function searchTrack(query) {
-  if (play.yt_validate(query) === 'video') {
-    const info = await play.video_info(query);
-    return { ...info.video_details, url: info.video_details.url || query };
+  const trimmedQuery = query.trim();
+  if (/^https?:\/\//i.test(trimmedQuery)) {
+    const url = new URL(trimmedQuery);
+    const hostname = url.hostname.replace(/^www\./, '');
+    if (hostname !== 'youtube.com' && hostname !== 'm.youtube.com' && hostname !== 'youtu.be') {
+      throw new Error('Yalnızca YouTube bağlantıları destekleniyor.');
+    }
+    if (url.searchParams.has('list')) {
+      const playlist = await youtube.getPlaylist(trimmedQuery, { limit: 20 });
+      return playlist.videos;
+    }
+    const info = await youtube.getInfo(trimmedQuery);
+    return info.videoDetails;
   }
-  if (play.yt_validate(query) === 'playlist') {
-    const playlist = await play.playlist_info(query);
-    const videos = await playlist.all_videos();
-    return videos;
-  }
-  const results = await play.search(query, { limit: 1, source: { youtube: 'video' } });
+  const results = await youtube.search(trimmedQuery, { limit: 1, type: SearchType.Video });
   return results[0] || null;
 }
 
 export async function playTrack(client, player, track) {
   if (!track.url) throw new Error('YouTube parçasının geçerli bağlantısı yok.');
-  const stream = await play.stream(track.url);
-  const resource = createAudioResource(stream.stream, {
-    inputType: stream.type,
+  const stream = youtube.download(track.url, {
+    quality: Quality.HighestAudio,
+    filter: { hasAudio: true, hasVideo: false }
+  });
+  const resource = createAudioResource(stream, {
     inlineVolume: true
   });
   resource.volume?.setVolume(player.volume / 100);

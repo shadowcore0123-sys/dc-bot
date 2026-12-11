@@ -29,7 +29,7 @@ export function startDashboard(client) {
   });
 
   const server = app.listen(client.config.dashboard.port, client.config.dashboard.host, () => {
-    console.log(`[VEXORYN PANEL] http://${client.config.dashboard.host}:${client.config.dashboard.port}`);
+    console.log(`[VEXORYN PANEL] Listening on ${client.config.dashboard.host}:${client.config.dashboard.port}`);
   });
   return server;
 }

@@ -15,10 +15,11 @@
   },
   "dependencies": {
     "@discordjs/voice": "^0.19.2",
+    "@distube/ytdl-core": "^5.2.3",
     "discord.js": "^14.28.1",
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
-    "play-dl": "^1.9.7",
+    "opusscript": "^0.0.8",
     "sodium-native": "^5.2.2",
     "sql.js": "^1.13.0"
   }

@@ -12,7 +12,9 @@ export const config = {
   color: Number.parseInt((process.env.BOT_COLOR || '0xA78BFA').replace(/^0x/i, ''), 16),
   dashboard: {
     enabled: bool(process.env.DASHBOARD_ENABLED, true),
-    host: process.env.DASHBOARD_HOST || (process.env.RAILWAY_ENVIRONMENT ? '0.0.0.0' : '127.0.0.1'),
+    host: process.env.RAILWAY_ENVIRONMENT
+      ? '0.0.0.0'
+      : (process.env.DASHBOARD_HOST || '127.0.0.1'),
     port: Number(process.env.PORT || process.env.DASHBOARD_PORT || 3030)
   },
   groq: {

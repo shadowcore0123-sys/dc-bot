@@ -141,7 +141,7 @@ Referans görseller Groq vision modeliyle karşılaştırılır. Eşleşen görs
 - `/volume seviye`
 - `/loop mod`
 
-Müzik `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue`, `/nowplaying`, `/volume` ve `/loop` komutlarıyla çalışır. Ses kaynağı olarak YouTube arama ve oynatma `play-dl` ile yapılır. Railway üzerinde FFmpeg `nixpacks.toml` ile kurulur.
+Müzik `/play`, `/pause`, `/resume`, `/skip`, `/stop`, `/queue`, `/nowplaying`, `/volume` ve `/loop` komutlarıyla çalışır. YouTube arama ve akışı `@distube/ytdl-core` ile yapılır. Railway üzerinde FFmpeg `nixpacks.toml` ile kurulur.
 
 ## Web kontrol paneli
 
@@ -154,8 +154,8 @@ Paneli LAN üzerinden erişilebilir yapmak için `DASHBOARD_HOST=0.0.0.0` ayarla
 1. Railway'de bu GitHub deposundan yeni bir proje oluştur.
 2. Service Variables bölümüne `DISCORD_TOKEN`, `CLIENT_ID` ve isteğe bağlı `GROQ_API_KEY` değerlerini ekle.
 3. Kalıcı veriler için `/data` mount path'li bir Volume ekle ve `RAILWAY_VOLUME_MOUNT_PATH=/data` tanımla.
-5. Bot servisi için public networking aç; dashboard Railway tarafından verilen `PORT` üzerinden otomatik çalışır.
-6. Sağlık kontrolü: `/health`.
+4. Bot servisi için public networking aç; Railway `PORT` değişkenini otomatik kullanır ve container `0.0.0.0` adresine bağlanır. Siteyi `https://<Railway-domain>` şeklinde aç; port numarasını URL'ye ekleme.
+5. Sağlık kontrolü: `/health`.
 
 ## Veriler
 
