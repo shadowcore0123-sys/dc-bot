@@ -9,8 +9,10 @@ export default {
     if (!track) return interaction.reply({ content: 'Şu anda çalan parça bulunamadı.', flags: MessageFlags.Ephemeral });
     const embed = elixEmbed(
       'Now Playing',
-      `**${track.title}**\n**Süre:** ${track.duration ? formatDuration(track.duration) : 'Bilinmiyor'}\n**Durum:** ${player.paused ? 'Duraklatıldı' : 'Çalıyor'}`
+      `**${track.title}**\n${track.author ? `**Sanatçı/Kanal:** ${track.author}\n` : ''}**Süre:** ${track.duration ? formatDuration(track.duration) : 'Bilinmiyor'}\n**Durum:** ${player.paused ? 'Duraklatıldı' : 'Çalıyor'}`
     );
+    if (track.thumbnail) embed.setThumbnail(track.thumbnail);
+    if (track.url) embed.setURL(track.url);
     await interaction.reply({ embeds: [embed] });
   }
 };

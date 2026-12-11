@@ -73,7 +73,8 @@ Bot rolünü moderasyon işlemlerini uygulayacağı rollerin üzerine yerleştir
 | `DASHBOARD_HOST` | Varsayılan `127.0.0.1` |
 | `DASHBOARD_PORT` | Varsayılan `3030` |
 | `GROQ_API_KEY` | RAT görsel karşılaştırması için Groq API anahtarı |
-| `GROQ_MODEL` | Groq görsel model adı; varsayılan `meta-llama/llama-4-scout-17b-16e-instruct` |
+| `GROQ_MODEL` | Groq görsel model adı; varsayılan `qwen/qwen3.8-27b` |
+| `OWNER_ID` | Bot sahibinin Discord kullanıcı ID'si |
 
 ## Komutlar
 
@@ -122,12 +123,12 @@ XP kazanımı mesaj başına değil, kullanıcı başına ayarlanan bekleme sür
 ### RAT görsel doğrulaması
 
 - `/rat setup kanal:#kanal enabled:true|false` - doğrulama kanalını ayarlar
-- `/rat baseline gorsel:<dosya>` - güvenli referans görsel ekler
+- `/rat baseline gorsel1:<dosya> [gorsel2] [gorsel3] [gorsel4]` - en fazla dört referans görsel ekler
 - `/rat status` - koruma, kanal, referans ve Groq durumunu gösterir
 - `/rat clear` - tüm referans görsellerini siler
 - `/rat reset uye:@uye` - üyenin ihlal sayısını sıfırlar
 
-Referans görseller Groq vision modeliyle karşılaştırılır. Eşleşen görselde üye hemen atılır ve tek kullanımlık, süresiz davet DM ile gönderilir. Eşleşmeyen veya gereksiz mesajlarda 1. ihlal uyarı, 2. ihlal kick ve tek kullanımlık davet, 3. ihlal kalıcı ban verir.
+Referans görseller Groq vision modeliyle ikişerli karşılaştırılır. Eşleşen görselde üye hemen atılır ve tek kullanımlık, süresiz davet DM ile gönderilir. Eşleşmeyen veya gereksiz mesajlarda 1. ihlal uyarı, 2. ihlal kick ve tek kullanımlık davet, 3. ihlal kalıcı ban verir. RAT komutları bot sahibi veya sunucu yönetme yetkisi olanlara açıktır.
 
 ### Müzik
 
@@ -152,7 +153,7 @@ Paneli LAN üzerinden erişilebilir yapmak için `DASHBOARD_HOST=0.0.0.0` ayarla
 ## Railway dağıtımı
 
 1. Railway'de bu GitHub deposundan yeni bir proje oluştur.
-2. Service Variables bölümüne `DISCORD_TOKEN`, `CLIENT_ID` ve isteğe bağlı `GROQ_API_KEY` değerlerini ekle.
+2. Service Variables bölümüne `DISCORD_TOKEN`, `CLIENT_ID`, `OWNER_ID` ve isteğe bağlı `GROQ_API_KEY` değerlerini ekle. Eski görsel modeli ayarlıysa `GROQ_MODEL=qwen/qwen3.8-27b` yap.
 3. Kalıcı veriler için `/data` mount path'li bir Volume ekle ve `RAILWAY_VOLUME_MOUNT_PATH=/data` tanımla.
 4. Bot servisi için public networking aç; Railway `PORT` değişkenini otomatik kullanır ve container `0.0.0.0` adresine bağlanır. Siteyi `https://<Railway-domain>` şeklinde aç; port numarasını URL'ye ekleme.
 5. Sağlık kontrolü: `/health`.

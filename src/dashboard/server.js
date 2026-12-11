@@ -14,6 +14,9 @@ export function startDashboard(client) {
   });
 
   app.get('/api/status', (_req, res) => {
+    const activePlayer = [...(client.lavalink?.players?.values?.() || [])]
+      .find(player => player.track);
+    const track = activePlayer?.track;
     res.json({
       name: client.user?.username || 'VEXORYN',
       avatar: client.user?.displayAvatarURL({ size: 128 }) || null,
@@ -24,6 +27,16 @@ export function startDashboard(client) {
       users: client.guilds.cache.reduce((sum, guild) => sum + (guild.memberCount || 0), 0),
       musicEnabled: Boolean(client.lavalink),
       musicConnected: Boolean(client.lavalink?.useable),
+      musicNowPlaying: track ? {
+        title: track.title,
+        author: track.author || '',
+        thumbnail: track.thumbnail || null,
+        url: track.url || null,
+        duration: track.duration || 0,
+        position: activePlayer.audioPlayer.state.resource?.playbackDuration || 0,
+        paused: activePlayer.paused,
+        guild: client.guilds.cache.get(activePlayer.guildId)?.name || ''
+      } : null,
       database: path.basename(client.db.path)
     });
   });

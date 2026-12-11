@@ -8,6 +8,7 @@ const bool = (value, fallback = false) => {
 export const config = {
   token: process.env.DISCORD_TOKEN?.trim(),
   clientId: process.env.CLIENT_ID?.trim(),
+  ownerId: process.env.OWNER_ID?.trim() || null,
   devGuildId: process.env.DEV_GUILD_ID?.trim() || null,
   color: Number.parseInt((process.env.BOT_COLOR || '0xA78BFA').replace(/^0x/i, ''), 16),
   dashboard: {
@@ -19,7 +20,7 @@ export const config = {
   },
   groq: {
     apiKey: process.env.GROQ_API_KEY?.trim() || null,
-    model: process.env.GROQ_MODEL?.trim() || 'meta-llama/llama-4-scout-17b-16e-instruct'
+    model: process.env.GROQ_MODEL?.trim() || 'qwen/qwen3.8-27b'
   },
   xpCooldownSeconds: Math.max(10, Number(process.env.XP_COOLDOWN_SECONDS || 60))
 };

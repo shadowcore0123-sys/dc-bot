@@ -6,7 +6,6 @@ import { saveRatReference } from '../../systems/security/rat.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('rat').setDescription('RAT görsel doğrulama korumasını yönetir.')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(sub => sub
       .setName('setup')
       .setDescription('RAT doğrulama kanalını ayarlar.')
@@ -14,8 +13,11 @@ export default {
       .addBooleanOption(option => option.setName('enabled').setDescription('Koruma açık mı?').setRequired(true)))
     .addSubcommand(sub => sub
       .setName('baseline')
-      .setDescription('Referans görsel ekler.')
-      .addAttachmentOption(option => option.setName('gorsel').setDescription('Referans görsel').setRequired(true)))
+      .setDescription('En fazla dört referans görsel ekler.')
+      .addAttachmentOption(option => option.setName('gorsel1').setDescription('İlk referans görsel (zorunlu)').setRequired(true))
+      .addAttachmentOption(option => option.setName('gorsel2').setDescription('İkinci referans görsel').setRequired(false))
+      .addAttachmentOption(option => option.setName('gorsel3').setDescription('Üçüncü referans görsel').setRequired(false))
+      .addAttachmentOption(option => option.setName('gorsel4').setDescription('Dördüncü referans görsel').setRequired(false)))
     .addSubcommand(sub => sub.setName('status').setDescription('RAT korumasının durumunu gösterir.'))
     .addSubcommand(sub => sub.setName('clear').setDescription('Tüm referans görsellerini siler.'))
     .addSubcommand(sub => sub
@@ -26,6 +28,11 @@ export default {
     await interaction.deferReply({ ephemeral: true });
     const sub = interaction.options.getSubcommand();
     const settings = client.db.getGuildSettings(interaction.guildId);
+    const isOwner = client.config.ownerId === interaction.user.id;
+    const canManageGuild = interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild);
+    if (!isOwner && !canManageGuild) {
+      return interaction.editReply('Bu komutu yalnızca bot sahibi veya sunucu yönetme yetkisi olanlar kullanabilir.');
+    }
 
     if (sub === 'setup') {
       const channel = interaction.options.getChannel('kanal');
@@ -41,13 +48,33 @@ export default {
 
     if (sub === 'baseline') {
       if (!client.config.groq.apiKey) {
-        return interaction.editReply({ embeds: [elixEmbed('Groq yapılandırması eksik', '.env dosyasına GROQ_API_KEY ekle.', 0xE54C4C)] });
+        return interaction.editReply({ embeds: [elixEmbed('Groq yapılandırması eksik', 'Railway Variables bölümüne GROQ_API_KEY ekle.', 0xE54C4C)] });
       }
-      const attachment = interaction.options.getAttachment('gorsel');
-      const filePath = await saveRatReference(interaction.guildId, attachment);
-      client.db.addRatReference(interaction.guildId, filePath, attachment.name);
+      const currentReferences = client.db.getRatReferences(interaction.guildId);
+      const attachments = ['gorsel1', 'gorsel2', 'gorsel3', 'gorsel4']
+        .map(name => interaction.options.getAttachment(name))
+        .filter(Boolean);
+      if (currentReferences.length + attachments.length > 4) {
+        return interaction.editReply('Bu sunucu için toplam dört referans görsel sınırı var. Önce `/rat clear` ile eski görselleri kaldır.');
+      }
+
+      const savedFiles = [];
+      try {
+        for (const attachment of attachments) {
+          const filePath = await saveRatReference(interaction.guildId, attachment);
+          savedFiles.push({ filePath, name: attachment.name });
+        }
+        for (const savedFile of savedFiles) {
+          client.db.addRatReference(interaction.guildId, savedFile.filePath, savedFile.name);
+        }
+      } catch (error) {
+        for (const savedFile of savedFiles) {
+          await unlink(savedFile.filePath).catch(() => {});
+        }
+        return interaction.editReply(`Referans görselleri kaydedilemedi: ${error.message}`);
+      }
       return interaction.editReply({
-        embeds: [elixEmbed('Referans görseli eklendi', `${attachment.name} referans olarak kaydedildi.\nToplam: **${client.db.getRatReferences(interaction.guildId).length}**`, 0x7DD3A7)]
+        embeds: [elixEmbed('Referans görselleri eklendi', `${savedFiles.length} görsel kaydedildi.\nToplam: **${client.db.getRatReferences(interaction.guildId).length}/4**`, 0x7DD3A7)]
       });
     }
 

@@ -11,6 +11,7 @@ export default {
       { name: 'Bot', value: `**${client.user.tag}**`, inline: true },
       { name: 'Sunucular', value: String(client.guilds.cache.size), inline: true },
       { name: 'Komutlar', value: String(client.commands.size), inline: true },
+      { name: 'Sahip', value: client.config.ownerId ? `<@${client.config.ownerId}>` : 'Ayarlanmamış', inline: true },
       { name: 'Uptime', value: formatDuration(process.uptime() * 1000), inline: true },
       { name: 'Node.js', value: process.version, inline: true },
       { name: 'Müzik', value: client.lavalink?.useable ? 'Hazır' : 'Kapalı', inline: true }
