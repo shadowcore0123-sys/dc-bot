@@ -27,7 +27,7 @@ async function main() {
   client.lavalink = setupMusic(client);
 
   const shutdown = async (signal) => {
-    console.log(`\n[VEXORYN] ${signal} alÄ±ndÄ±. KapatÄ±lÄ±yor...`);
+    console.log(`\n[VEXORYN] ${signal} alındı. Kapatılıyor...`);
     client.dashboardServer?.close();
     for (const player of client.lavalink?.players?.values?.() || []) {
       player.audioPlayer?.stop(true);
@@ -44,7 +44,7 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error('\n[VEXORYN] BaÅŸlatma hatasÄ±:', error.message);
+  console.error('\n[VEXORYN] Başlatma hatası:', error.message);
   process.exitCode = 1;
 });
 

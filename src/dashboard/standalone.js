@@ -1,2 +1,2 @@
-﻿console.log('VEXORYN Dashboard bot ile birlikte baÅŸlatÄ±lÄ±r. Ã–nce npm start komutunu kullan.');
+console.log('VEXORYN Dashboard bot ile birlikte başlatılır. Önce npm start komutunu kullan.');
 

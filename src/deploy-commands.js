@@ -8,7 +8,7 @@ const token = process.env.DISCORD_TOKEN?.trim();
 const clientId = process.env.CLIENT_ID?.trim();
 const guildId = process.env.DEV_GUILD_ID?.trim();
 if (!token || !clientId || token === 'PASTE_BOT_TOKEN_HERE') {
-  console.error('Ã–nce .env dosyasÄ±nda DISCORD_TOKEN ve CLIENT_ID alanlarÄ±nÄ± doldur.');
+  console.error('Önce .env dosyasında DISCORD_TOKEN ve CLIENT_ID alanlarını doldur.');
   process.exit(1);
 }
 
@@ -40,7 +40,7 @@ try {
   await rest.put(route, { body });
   console.log(`[VEXORYN] ${body.length} slash komutu ${guildId ? 'test sunucusuna' : 'global olarak'} kaydedildi.`);
 } catch (error) {
-  console.error('[VEXORYN] Komut kaydÄ± baÅŸarÄ±sÄ±z:', error.message);
+  console.error('[VEXORYN] Komut kaydı başarısız:', error.message);
   process.exitCode = 1;
 }
 

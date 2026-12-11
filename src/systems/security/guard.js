@@ -17,7 +17,7 @@ export async function inspectMessage(message, client) {
   if (settings.link_filter && recentLinks.test(message.content || '')) {
     if (message.guild.members.me?.permissions.has(PermissionFlagsBits.ManageMessages)) {
       await message.delete().catch(() => {});
-      await sendGuildLog(client, message.guild, 'BaÄŸlantÄ± filtresi', `${message.author.tag} tarafÄ±ndan gÃ¶nderilen Discord davet baÄŸlantÄ±sÄ± kaldÄ±rÄ±ldÄ±.`, 0xE7B45E);
+      await sendGuildLog(client, message.guild, 'Bağlantı filtresi', `${message.author.tag} tarafından gönderilen Discord davet bağlantısı kaldırıldı.`, 0xE7B45E);
     }
     return;
   }
@@ -25,19 +25,19 @@ export async function inspectMessage(message, client) {
   if (settings.anti_spam && bucket.length >= 6) {
     messageBuckets.set(key, []);
     if (message.guild.members.me?.permissions.has(PermissionFlagsBits.ModerateMembers)) {
-      await message.member.timeout(2 * 60 * 1000, 'VEXORYN Anti-Spam: kÄ±sa sÃ¼rede Ã§ok fazla mesaj').catch(() => {});
+      await message.member.timeout(2 * 60 * 1000, 'VEXORYN Anti-Spam: kısa sürede çok fazla mesaj').catch(() => {});
     }
     if (message.guild.members.me?.permissions.has(PermissionFlagsBits.ManageMessages)) {
       await message.delete().catch(() => {});
     }
-    await sendGuildLog(client, message.guild, 'Anti-Spam tetiklendi', `${message.author.tag} kÄ±sa sÃ¼rede Ã§ok sayÄ±da mesaj gÃ¶nderdi. Uygun yetki varsa 2 dakikalÄ±k zaman aÅŸÄ±mÄ± uygulandÄ±.`, 0xE7B45E);
+    await sendGuildLog(client, message.guild, 'Anti-Spam tetiklendi', `${message.author.tag} kısa sürede çok sayıda mesaj gönderdi. Uygun yetki varsa 2 dakikalık zaman aşımı uygulandı.`, 0xE7B45E);
   }
 }
 
 export async function inspectJoin(member, client) {
   if (!member.guild) return;
   const settings = client.db.getGuildSettings(member.guild.id);
-  await sendGuildLog(client, member.guild, 'Yeni Ã¼ye', `${member.user.tag} sunucuya katÄ±ldÄ±. Ãœye sayÄ±sÄ±: **${member.guild.memberCount}**`);
+  await sendGuildLog(client, member.guild, 'Yeni üye', `${member.user.tag} sunucuya katıldı. Üye sayısı: **${member.guild.memberCount}**`);
   if (!settings.raid_protection) return;
 
   const now = Date.now();
@@ -45,7 +45,7 @@ export async function inspectJoin(member, client) {
   joins.push(now);
   joinBuckets.set(member.guild.id, joins);
   if (joins.length === 8) {
-    await sendGuildLog(client, member.guild, 'OlasÄ± katÄ±lÄ±m dalgasÄ±', 'Son 20 saniyede 8 Ã¼ye katÄ±ldÄ±. Yetkililerin katÄ±lÄ±mlarÄ± incelemesi Ã¶nerilir.', 0xE7B45E);
+    await sendGuildLog(client, member.guild, 'Olası katılım dalgası', 'Son 20 saniyede 8 üye katıldı. Yetkililerin katılımları incelemesi önerilir.', 0xE7B45E);
   }
 }
 

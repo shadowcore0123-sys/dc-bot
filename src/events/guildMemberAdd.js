@@ -10,7 +10,7 @@ export default {
     if (!settings.welcome_channel_id) return;
     const channel = member.guild.channels.cache.get(settings.welcome_channel_id);
     if (channel?.isTextBased()) {
-      await channel.send({ embeds: [elixEmbed('AramÄ±za hoÅŸ geldin!', `${member} sunucuya katÄ±ldÄ±. Åu anda **${member.guild.memberCount}** Ã¼yeyiz.`, 0x7DD3A7)] }).catch(() => {});
+      await channel.send({ embeds: [elixEmbed('Aramıza hoş geldin!', `${member} sunucuya katıldı. Şu anda **${member.guild.memberCount}** üyeyiz.`, 0x7DD3A7)] }).catch(() => {});
     }
   }
 };

@@ -13,7 +13,7 @@ export async function sendGuildLog(client, guild, title, description, color = 0x
     await channel.send({ embeds: [elixEmbed(title, description, color)] });
     return true;
   } catch (error) {
-    console.error('[VEXORYN] Log gÃ¶nderilemedi:', error.message);
+    console.error('[VEXORYN] Log gönderilemedi:', error.message);
     return false;
   }
 }
